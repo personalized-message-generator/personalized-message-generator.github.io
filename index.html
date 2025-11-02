@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personalized Message Generator | Template Tool</title>
+    <meta name="description" content="Generate personalized messages quickly using a template with custom variables. Real-time preview, copy, and share functionality." />
+
+    <meta property="og:title" content="Personalized Message Generator" />
+    <meta property="og:description" content="Generate personalized messages quickly using a template with custom variables." />
+    <meta property="og:url" content="https://yourdomain.com/index.html" />
+    <meta property="og:type" content="website" />
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Personalized Message Generator",
+      "description": "A simple, self-contained web tool to create personalized messages from a template using variable substitution.",
+      "url": "https://yourdomain.com/index.html",
+      "keywords": "message generator, template, personalization, variable substitution, no-code tool, web application"
+    }
+    </script>
+
+    <style>
+        :root {
+            --light-bg: #ffffff;
+            --light-text: #2c3e50;
+            --light-border: #bdc3c7;
+            --light-primary: #3498db;
+
+            --dark-bg: #2c3e50;
+            --dark-text: #ecf0f1;
+            --dark-border: #7f8c8d;
+            --dark-primary: #3498db;
+
+            --bg-color: var(--light-bg);
+            --text-color: var(--light-text);
+            --border-color: var(--light-border);
+            --primary-color: var(--light-primary);
+        }
+
+        /* Dark Mode styles */
+        .dark-mode {
+            --bg-color: var(--dark-bg);
+            --text-color: var(--dark-text);
+            --border-color: var(--dark-border);
+            --primary-color: var(--dark-primary);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Form elements styling */
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-sizing: border-box;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        textarea#template {
+            min-height: 150px;
+        }
+
+        /* Button styling */
+        button {
+            padding: 10px 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s, opacity 0.2s;
+            margin-right: 10px;
+            /* Added for Reset button */
+            white-space: nowrap;
+        }
+
+        button.secondary {
+             background-color: #95a5a6; /* Gray/secondary color for Reset */
+        }
+        button.secondary:hover:not(:disabled) {
+            background-color: #7f8c8d;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #2980b9;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            margin-top: 15px;
+            align-items: center;
+        }
+
+        .button-group button {
+            margin-bottom: 10px;
+        }
+
+        /* Template/Instructions visibility */
+        #generator-form, #output-area, #variables-section {
+            display: none;
+        }
+
+        /* Output area styling */
+        #output-text {
+            white-space: pre-wrap; /* Preserve newlines and spaces */
+            word-wrap: break-word; /* Handle long words */
+            min-height: 100px;
+            padding: 10px;
+            border: 1px dashed var(--border-color);
+            background-color: inherit;
+            overflow-x: auto;
+            border-radius: 4px;
+        }
+
+        /* Utility styles */
+        .subtle-hint {
+            font-size: 0.9em;
+            color: var(--border-color);
+            margin-top: -5px;
+            margin-bottom: 15px;
+        }
+
+        .flex-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Theme Toggle styles */
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 24px;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: var(--primary-color);
+        }
+        input:focus + .slider {
+            box-shadow: 0 0 1px var(--primary-color);
+        }
+        input:checked + .slider:before {
+            transform: translateX(16px);
+        }
+
+        /* Footer style */
+        footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.9em;
+            color: var(--border-color);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+            .button-group button {
+                width: calc(50% - 5px); /* Adjusted for better spacing on mobile */
+                margin-right: 0;
+                margin-top: 5px;
+            }
+            .button-group button:nth-child(even) {
+                margin-left: 10px;
+            }
+            .template-actions {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+             .template-actions button {
+                width: 100%;
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✨ Personalized Message Generator</h1>
+
+        <p>This tool significantly <strong>simplifies the process of generating personalized messages for bulk communication</strong> to users, clients, or contacts. Define your template once, quickly fill in the variables for each recipient, and easily copy the final, tailored message.</p>
+        <div class="theme-toggle">
+            <label class="switch" for="theme-toggle-checkbox" aria-label="Toggle Dark or Light Mode">
+                <input type="checkbox" id="theme-toggle-checkbox">
+                <span class="slider round"></span>
+            </label>
+            <span id="theme-label">Light mode</span>
+        </div>
+
+        <p><strong>Instructions:</strong> Enter a template with variables in the form `{{ name }}` (e.g., `{{ company }}`). Click <strong>Generate</strong> to create inputs for each variable. Fill in the variables, and the <strong>Output</strong> updates in real-time. Use the <strong>Edit</strong> button to return to the template editor view.</p>
+
+        <hr />
+
+        <div id="template-editor-view">
+            <label for="template">Template</label>
+            <textarea id="template" name="template" placeholder="e.g., Dear {{ name }}, we look forward to seeing you at {{ event }}!"></textarea>
+            <div class="subtle-hint" id="variable-hint"></div>
+
+            <div class="button-group template-actions">
+                <button id="generate-button" disabled aria-label="Generate message inputs from template">Generate</button>
+                <button id="load-demo-button" type="button" aria-label="Load a sample template">Load demo template</button>
+                <button id="reset-button" type="button" class="secondary" aria-label="Clear the template editor">Reset</button>
+            </div>
+        </div>
+
+        <div id="generator-view" style="display:none;">
+
+            <div class="button-group">
+                <button id="edit-button" aria-label="Edit the template">Edit</button>
+                <button id="share-button" aria-label="Copy the current URL to share the template" title="Copy the current URL to share the template">Share</button>
+            </div>
+
+            <h2 id="variables-section">Variables</h2>
+            <div id="variables-container">
+                </div>
+
+            <h2 id="output-area">Output</h2>
+            <div class="flex-row">
+                <div id="output-text"></div>
+                <button id="copy-button" aria-label="Copy output text to clipboard" title="Copy output text to clipboard">Copy</button>
+            </div>
+        </div>
+
+        <footer>
+            <p>This is a minimal, self-contained <strong>Personalized Message Generator</strong> web tool. It allows users to quickly create custom messages by defining a template with variables and then filling them out in real-time. The entire application runs on a single HTML file without external dependencies, making it fast and easy to use.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const templateTextarea = document.getElementById('template');
+            const generateButton = document.getElementById('generate-button');
+            const loadDemoButton = document.getElementById('load-demo-button');
+            const resetButton = document.getElementById('reset-button'); // Get Reset button
+            const editButton = document.getElementById('edit-button');
+            const shareButton = document.getElementById('share-button');
+            const copyButton = document.getElementById('copy-button');
+            const variablesContainer = document.getElementById('variables-container');
+            const outputText = document.getElementById('output-text');
+            const templateEditorView = document.getElementById('template-editor-view');
+            const generatorView = document.getElementById('generator-view');
+            const variableHint = document.getElementById('variable-hint');
+            const themeToggleCheckbox = document.getElementById('theme-toggle-checkbox');
+            const themeLabel = document.getElementById('theme-label');
+
+            let variableNames = []; // Stores unique variable names in order of appearance
+            let variableValues = {}; // Stores current values for each variable
+
+            const DEMO_TEMPLATE = "Hello {{ name }}, thanks for contacting {{ company }}!";
+
+            // --- Theme Management (Requirement 5) ---
+
+            /**
+             * Sets the theme based on the preference (local storage or system preference).
+             */
+            const loadTheme = () => {
+                const storedTheme = localStorage.getItem('theme');
+                const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                let isDarkMode = (storedTheme === 'dark') || (!storedTheme && systemPrefersDark);
+
+                if (isDarkMode) {
+                    document.body.classList.add('dark-mode');
+                    themeToggleCheckbox.checked = true;
+                    themeLabel.textContent = 'Dark mode';
+                } else {
+                    document.body.classList.remove('dark-mode');
+                    themeToggleCheckbox.checked = false;
+                    themeLabel.textContent = 'Light mode';
+                }
+            };
+
+            /**
+             * Toggles the theme and persists the preference.
+             */
+            const toggleTheme = () => {
+                const isDarkMode = document.body.classList.toggle('dark-mode');
+                localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+                themeLabel.textContent = isDarkMode ? 'Dark mode' : 'Light mode';
+            };
+
+            themeToggleCheckbox.addEventListener('change', toggleTheme);
+            loadTheme(); // Initial load
+
+            // --- Utility Functions ---
+
+            /**
+             * Extracts and cleans unique variable names from a template.
+             * @param {string} template - The message template string.
+             * @returns {string[]} An array of unique, cleaned variable names.
+             */
+            const extractUniqueVariables = (template) => {
+                // Regex: {{ (optional whitespace) (var name) (optional whitespace) }}
+                // var name allows a-z, A-Z, 0-9, _, and space (which will be trimmed)
+                const regex = /\{\{\s*([a-zA-Z0-9_\s-]+?)\s*\}\}/g;
+                const matches = [...template.matchAll(regex)];
+                const names = matches
+                    .map(match => match[1].trim()) // Get the variable name and trim internal whitespace
+                    .filter(name => name.length > 0); // Exclude empty names
+
+                // Ensure uniqueness while preserving first appearance order
+                const uniqueNames = [];
+                const seenNames = new Set();
+                for (const name of names) {
+                    if (!seenNames.has(name)) {
+                        seenNames.add(name);
+                        uniqueNames.push(name);
+                    }
+                }
+                return uniqueNames;
+            };
+
+            /**
+             * Populates the output area by substituting variables in the template.
+             * Escapes HTML entities in variable values for safety.
+             */
+            const updateOutput = () => {
+                let output = templateTextarea.value;
+
+                // Simple HTML entity escape for user input
+                const escapeHTML = (str) => {
+                    if (!str) return '';
+                    return str.replace(/&/g, '&amp;')
+                              .replace(/</g, '&lt;')
+                              .replace(/>/g, '&gt;')
+                              .replace(/"/g, '&quot;')
+                              .replace(/'/g, '&#39;');
+                };
+
+                // Replace each variable with its current escaped value
+                variableNames.forEach(name => {
+                    const value = escapeHTML(variableValues[name] || '');
+                    // Create a regex to replace all occurrences of a variable name (with optional whitespace)
+                    const regex = new RegExp(`\\{\\{\\s*${name.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&')}\\s*\\}\\}`, 'g');
+                    output = output.replace(regex, value);
+                });
+
+                outputText.textContent = output;
+            };
+
+            /**
+             * Updates the URL with the current template.
+             */
+            const updateURL = () => {
+                const template = templateTextarea.value;
+                const url = new URL(window.location.href);
+                if (template) {
+                    url.searchParams.set('template', encodeURIComponent(template));
+                } else {
+                    url.searchParams.delete('template');
+                }
+                history.pushState(null, '', url.toString());
+            };
+
+            /**
+             * Parses the URL for the 'template' query parameter and loads it.
+             */
+            const loadTemplateFromURL = () => {
+                const urlParams = new URLSearchParams(window.location.search);
+                const template = urlParams.get('template');
+                if (template) {
+                    templateTextarea.value = decodeURIComponent(template);
+                    // Automatically run generate if a template is loaded from URL,
+                    // as it implies the user is sharing a generated link.
+                    if (templateTextarea.value) {
+                         // Must update state first for validation to pass
+                        handleTemplateInput();
+                        if (variableNames.length > 0) {
+                            showGeneratorView();
+                        }
+                    }
+                }
+            };
+
+            // --- UI/State Management ---
+
+            /**
+             * Switches the view to the template editor.
+             */
+            const showEditorView = () => {
+                generatorView.style.display = 'none';
+                templateEditorView.style.display = 'block';
+                // Clear state when returning to editor
+                variableValues = {};
+                variablesContainer.innerHTML = '';
+            };
+
+            /**
+             * Switches the view to the generator (variables/output).
+             * Creates variable inputs and initializes output.
+             */
+            const showGeneratorView = () => {
+                updateURL(); // Save template before switching
+
+                templateEditorView.style.display = 'none';
+                generatorView.style.display = 'block';
+
+                variablesContainer.innerHTML = ''; // Clear existing inputs
+
+                variableNames.forEach(name => {
+                    // Create label
+                    const label = document.createElement('label');
+                    label.setAttribute('for', `var-${name}`);
+                    label.textContent = name;
+
+                    // Create input
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.id = `var-${name}`;
+                    input.name = name;
+                    input.placeholder = `Enter value for ${name}`;
+                    input.setAttribute('aria-label', `Input value for variable ${name}`);
+                    // Restore previous value if available, otherwise initialize empty string
+                    input.value = variableValues[name] = variableValues[name] || '';
+
+                    // Live update listener
+                    input.addEventListener('input', (e) => {
+                        variableValues[name] = e.target.value;
+                        updateOutput();
+                    });
+
+                    variablesContainer.appendChild(label);
+                    variablesContainer.appendChild(input);
+                });
+
+                updateOutput(); // Initial output population
+            };
+
+            /**
+             * Handles template input changes for validation and hint.
+             */
+            const handleTemplateInput = () => {
+                variableNames = extractUniqueVariables(templateTextarea.value);
+                const hasVars = variableNames.length > 0;
+
+                generateButton.disabled = !hasVars;
+                variableHint.textContent = hasVars
+                    ? `Found ${variableNames.length} unique variable${variableNames.length !== 1 ? 's' : ''}.`
+                    : "Add variables like {{ name }} or {{ company }}.";
+            };
+
+            // --- Event Listeners (Requirement 1, 3, 6, and New Reset) ---
+
+            templateTextarea.addEventListener('input', handleTemplateInput);
+
+            generateButton.addEventListener('click', showGeneratorView);
+            // Allow Enter key to trigger Generate button
+            templateTextarea.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && e.ctrlKey && !generateButton.disabled) {
+                    e.preventDefault();
+                    showGeneratorView();
+                }
+            });
+
+            editButton.addEventListener('click', showEditorView);
+
+            loadDemoButton.addEventListener('click', () => {
+                templateTextarea.value = DEMO_TEMPLATE;
+                handleTemplateInput();
+            });
+
+            // NEW: Reset Button Listener
+            resetButton.addEventListener('click', () => {
+                templateTextarea.value = '';
+                handleTemplateInput();
+                updateURL(); // Clear template from URL if it was there
+                showEditorView(); // Ensure we are in the editor view
+            });
+
+
+            // --- Copy/Share Confirmation (Requirement 4) ---
+
+            /**
+             * Handles copy operation and button state change confirmation.
+             * @param {HTMLElement} button - The button element.
+             * @param {string} originalText - The button's original label.
+             * @param {string} successText - The label to show on success.
+             * @param {string} originalTitle - The button's original tooltip.
+             * @param {string} successTitle - The tooltip to show on success.
+             * @param {Function} copyAction - The function that performs the actual copy.
+             */
+            const handleCopyConfirmation = async (button, originalText, successText, originalTitle, successTitle, copyAction) => {
+                try {
+                    await copyAction();
+
+                    // Temporarily change button state and tooltip
+                    button.textContent = successText;
+                    button.title = successTitle;
+
+                    setTimeout(() => {
+                        // Restore original state
+                        button.textContent = originalText;
+                        button.title = originalTitle;
+                    }, 1750); // 1.75 seconds
+                } catch (err) {
+                    // Log error but don't change UI state
+                    console.error('Failed to copy text: ', err);
+                    alert(`Copy failed: ${err.message}`);
+                }
+            };
+
+
+            copyButton.addEventListener('click', () => {
+                const textToCopy = outputText.textContent;
+                handleCopyConfirmation(
+                    copyButton,
+                    'Copy',
+                    'Copied!',
+                    copyButton.title,
+                    'Copied!',
+                    () => navigator.clipboard.writeText(textToCopy)
+                );
+            });
+
+            shareButton.addEventListener('click', () => {
+                const url = window.location.href; // URL is already updated on Generate
+                handleCopyConfirmation(
+                    shareButton,
+                    'Share',
+                    'Link copied!',
+                    shareButton.title,
+                    'Link copied!',
+                    () => navigator.clipboard.writeText(url)
+                );
+            });
+
+            // --- Initialization ---
+
+            // 1. Initial check for template variable hint/button state
+            handleTemplateInput();
+
+            // 2. Load template from URL on initial page load
+            loadTemplateFromURL();
+
+        });
+    </script>
+</body>
+</html>
