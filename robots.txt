@@ -1,0 +1,3 @@
+User-agent: *
+
+Sitemap: https://personalized-message-generator.github.io/sitemap.xml
